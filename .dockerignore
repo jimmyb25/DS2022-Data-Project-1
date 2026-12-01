@@ -2,7 +2,7 @@
 .env
 .venv
 output/
-__pycache__/
-.pytest_cache/
+**/__pycache__/
+**/.pytest_cache/
 instructions.pdf
-.DS_Store
+**/.DS_Store

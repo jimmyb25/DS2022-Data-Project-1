@@ -1,14 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="970" viewBox="0 0 760 970" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" font-family="Helvetica, Arial, sans-serif" font-size="12">
   <title>Penguin ETL pipeline architecture</title>
-  <desc>data/penguins.csv on the host is mounted read-only into a Docker container where extract, transform and load functions run; results are written to the host-mounted output folder and persist after the container exits.</desc>
+  <desc>data/penguins.csv on the host is mounted read-only into a Docker container where extract, transform and load functions run; results are written to the host-mounted output folder and persist after the container exits. The image is built locally or pulled from GitHub Container Registry; the host can be a laptop or an AWS EC2 instance.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
     </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b4fa0"/>
+    </marker>
   </defs>
 
-  <rect width="760" height="970" fill="#ffffff"/>
-  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#111">Penguin ETL pipeline: architecture</text>
+  <rect width="1000" height="1000" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#111">Penguin ETL pipeline: architecture</text>
 
   <!-- Host input -->
   <rect x="120" y="50" width="520" height="96" rx="8" fill="#eaf2fb" stroke="#3d6aa2" stroke-width="1.5"/>
@@ -17,15 +20,32 @@
   <text x="136" y="106" fill="#222">CSV · 344 rows × 8 columns · missing values written as "NA"</text>
   <text x="136" y="130" fill="#222">Source: Palmer Penguins (Horst, Hill &amp; Gorman)</text>
 
+  <!-- External service: GHCR -->
+  <rect x="760" y="50" width="220" height="122" rx="8" fill="#f3effa" stroke="#6b4fa0" stroke-width="1.5"/>
+  <text x="968" y="68" text-anchor="end" font-size="10.5" fill="#6b4fa0" font-weight="bold">EXTERNAL SERVICE</text>
+  <text x="774" y="88" font-size="14" font-weight="bold" fill="#111">GitHub Container</text>
+  <text x="774" y="106" font-size="14" font-weight="bold" fill="#111">Registry (GHCR)</text>
+  <text x="774" y="126" font-size="11" fill="#222">ghcr.io/jimmyb25/</text>
+  <text x="774" y="140" font-size="11" fill="#222">ds2022-data-project-1</text>
+  <text x="774" y="160" font-size="11" fill="#222">tags v0.1.1, latest · amd64 + arm64</text>
+
   <!-- Container boundary -->
   <rect x="40" y="226" width="680" height="550" rx="12" fill="#f5f5f4" fill-opacity="0.6" stroke="#555" stroke-width="1.8" stroke-dasharray="8 6"/>
   <text x="56" y="250" font-size="13" font-weight="bold" fill="#111">Docker container · penguin-etl image</text>
   <text x="56" y="266" font-size="11" fill="#555">python:3.12-slim + pandas (pinned by uv.lock)</text>
 
+  <!-- Arrow: GHCR image into container (elbow) -->
+  <polyline points="870,172 870,300 724,300" fill="none" stroke="#6b4fa0" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-purple)"/>
+  <text x="880" y="222" fill="#6b4fa0" font-weight="bold">Docker image</text>
+  <text x="880" y="238" fill="#6b4fa0">docker pull</text>
+  <text x="880" y="254" fill="#6b4fa0">(or docker build</text>
+  <text x="880" y="270" fill="#6b4fa0">from Dockerfile)</text>
+
   <!-- Arrow 1 (drawn after the container so the fill doesn't cover it) -->
   <line x1="380" y1="146" x2="380" y2="272" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
-  <text x="392" y="180" fill="#111" font-weight="bold">CSV file</text>
-  <text x="392" y="196" fill="#444">read-only bind mount ./data → /app/data</text>
+  <text x="392" y="176" fill="#111" font-weight="bold">CSV file</text>
+  <text x="392" y="192" fill="#444">read-only bind mount ./data → /app/data</text>
+  <text x="392" y="208" fill="#777" font-size="11">(GHCR/EC2 runs use the copy inside the image)</text>
 
   <!-- Extract -->
   <rect x="120" y="274" width="520" height="104" rx="8" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
@@ -73,4 +93,18 @@
   <text x="136" y="888" fill="#222">penguin_summary.csv: species, island, penguin_count, avg_body_mass_kg</text>
   <text x="136" y="908" fill="#222">run_metrics.json: records read 344 · rejected 2 · written 5 · elapsed s</text>
   <text x="136" y="930" fill="#555" font-size="11">Reference copy of the expected result: expected/</text>
+
+  <!-- Host options -->
+  <rect x="760" y="590" width="220" height="190" rx="8" fill="#ffffff" stroke="#3d6aa2" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="774" y="612" font-size="13" font-weight="bold" fill="#3d6aa2">Host machine can be:</text>
+  <text x="774" y="636" fill="#222" font-weight="bold">• Your laptop</text>
+  <text x="786" y="652" font-size="11" fill="#444">Docker Desktop, ./data and</text>
+  <text x="786" y="666" font-size="11" fill="#444">./output in the repo folder</text>
+  <text x="774" y="692" fill="#222" font-weight="bold">• AWS EC2 instance</text>
+  <text x="786" y="708" font-size="11" fill="#444">us-east-1, Amazon Linux 2023,</text>
+  <text x="786" y="722" font-size="11" fill="#444">x86_64; pulls from GHCR,</text>
+  <text x="786" y="736" font-size="11" fill="#444">output in ~/penguin-output</text>
+  <text x="786" y="750" font-size="11" fill="#444">(scripts/ec2_run.sh)</text>
+
+  <text x="500" y="982" text-anchor="middle" font-size="11" fill="#555">Solid arrows: data flow, labeled with the format passed · Dashed box: container boundary · Purple: external registry</text>
 </svg>

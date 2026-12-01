@@ -87,6 +87,74 @@ docker run --rm -v "$PWD/output:/app/output" penguin-etl \
   penguin-etl --input tests/fixtures/penguins_small.csv
 ```
 
+## Run without building (GitHub Container Registry)
+
+The image is published publicly to GHCR with a version tag, for both
+`linux/amd64` and `linux/arm64`, so it runs on Intel and Apple Silicon Macs,
+Windows, Linux and EC2 without cloning or building anything. In any folder:
+
+```zsh
+docker run --rm -v "$PWD/output:/app/output" ghcr.io/jimmyb25/ds2022-data-project-1:v0.1.1
+```
+
+The sample data is bundled in the image, and results appear in `./output`.
+To run the tests from the published image:
+
+```zsh
+docker run --rm ghcr.io/jimmyb25/ds2022-data-project-1:v0.1.1 pytest -v
+```
+
+Image page: https://github.com/jimmyb25/DS2022-Data-Project-1/pkgs/container/ds2022-data-project-1
+
+<details>
+<summary>How the image was published (maintainer notes)</summary>
+
+```zsh
+gh auth refresh -h github.com -s write:packages                       # one time
+gh auth token | docker login ghcr.io -u jimmyb25 --password-stdin     # token never printed or stored in the repo
+docker buildx build --platform linux/amd64,linux/arm64 \
+  -t ghcr.io/jimmyb25/ds2022-data-project-1:v0.1.1 \
+  -t ghcr.io/jimmyb25/ds2022-data-project-1:latest --push .
+```
+
+The package visibility was then set to **Public** in its GitHub package
+settings. The version tag matches `version` in `pyproject.toml`.
+</details>
+
+## Cloud run on AWS EC2
+
+The published image was run on an AWS EC2 instance. Evidence (screenshots,
+run log and saved output) is in [`evidence/ec2/`](evidence/ec2/).
+
+To reproduce it (AWS Academy Learner Lab, region `us-east-1`):
+
+1. **Launch an instance:**
+   - Name: `ds2022-<computing_id>-etl`
+   - AMI: **Amazon Linux 2023** (x86_64)
+   - Instance type: `t3.micro`
+   - Key pair: `vockey`
+   - Security group: allow SSH from *My IP* only
+2. **Connect** with **EC2 Instance Connect** (in the browser), then run:
+   ```bash
+   curl -fsSLO https://raw.githubusercontent.com/jimmyb25/DS2022-Data-Project-1/main/scripts/ec2_run.sh
+   bash ec2_run.sh
+   ```
+   [`scripts/ec2_run.sh`](scripts/ec2_run.sh) installs Docker, pulls the
+   GHCR image (no build), runs the pipeline with `~/penguin-output` mounted
+   as the output folder, and runs the tests. It writes everything, plus the
+   instance ID, type, region and CPU architecture, to
+   `~/penguin-output/ec2_run.log`.
+3. **Copy the evidence back** from your Mac. Download `labsuser.pem` from
+   the Learner Lab's *AWS Details* panel first, then:
+   ```zsh
+   chmod 400 ~/Downloads/labsuser.pem
+   scp -i ~/Downloads/labsuser.pem "ec2-user@<public-ip>:~/penguin-output/*" evidence/ec2/
+   ```
+4. **Terminate the instance** when you're done to avoid charges.
+
+No AWS or GitHub credentials are needed on the instance, because the image
+is public.
+
 ## Output location and expected result
 
 Results are written to **`output/`** in the repository folder on your
@@ -146,9 +214,19 @@ expected values:
 ├── expected/               # Example of the expected output
 ├── output/                 # Pipeline results (git-ignored, mounted into the container)
 ├── assets/architecture.svg # Architecture diagram
+├── scripts/ec2_run.sh      # Runs the published image on EC2 and saves evidence
+├── evidence/ec2/           # EC2 run screenshots, log, and saved output
 ├── .env.example            # Configuration documentation (no variables required)
 └── LICENSE                 # MIT
 ```
+
+## Extra credit
+
+| Item | Where |
+|---|---|
+| Run metrics: records read, rejected and written, plus elapsed time | Logged at the end of every run and saved to `output/run_metrics.json` ([example](expected/run_metrics.json)) |
+| Image published to GHCR with a version tag (`v0.1.1`) | [Run without building](#run-without-building-github-container-registry) |
+| Successful cloud run on AWS EC2, with evidence | [Cloud run on AWS EC2](#cloud-run-on-aws-ec2) · [`evidence/ec2/`](evidence/ec2/) |
 
 ## Credits
 

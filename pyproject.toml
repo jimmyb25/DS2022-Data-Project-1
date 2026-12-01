@@ -1,6 +1,6 @@
 [project]
 name = "penguin-etl"
-version = "0.1.0"
+version = "0.1.1"
 description = "Containerized ETL pipeline summarizing Palmer Penguins body mass by species and island."
 license = "MIT"
 requires-python = ">=3.12"
