@@ -1,0 +1,29 @@
+[project]
+name = "penguin-etl"
+version = "0.1.0"
+description = "Containerized ETL pipeline summarizing Palmer Penguins body mass by species and island."
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=2.2,<3",
+]
+
+[project.scripts]
+penguin-etl = "penguin_etl.pipeline:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/penguin_etl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Lets `pytest` find the package from a plain checkout, without installing it.
+pythonpath = ["src"]
