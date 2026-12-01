@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="970" viewBox="0 0 760 970" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <title>Penguin ETL pipeline architecture</title>
+  <desc>data/penguins.csv on the host is mounted read-only into a Docker container where extract, transform and load functions run; results are written to the host-mounted output folder and persist after the container exits.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+
+  <rect width="760" height="970" fill="#ffffff"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#111">Penguin ETL pipeline: architecture</text>
+
+  <!-- Host input -->
+  <rect x="120" y="50" width="520" height="96" rx="8" fill="#eaf2fb" stroke="#3d6aa2" stroke-width="1.5"/>
+  <text x="624" y="68" text-anchor="end" font-size="10.5" fill="#3d6aa2" font-weight="bold">HOST MACHINE · INPUT</text>
+  <text x="136" y="80" font-size="14" font-weight="bold" fill="#111">data/penguins.csv</text>
+  <text x="136" y="106" fill="#222">CSV · 344 rows × 8 columns · missing values written as "NA"</text>
+  <text x="136" y="130" fill="#222">Source: Palmer Penguins (Horst, Hill &amp; Gorman)</text>
+
+  <!-- Container boundary -->
+  <rect x="40" y="226" width="680" height="550" rx="12" fill="#f5f5f4" fill-opacity="0.6" stroke="#555" stroke-width="1.8" stroke-dasharray="8 6"/>
+  <text x="56" y="250" font-size="13" font-weight="bold" fill="#111">Docker container · penguin-etl image</text>
+  <text x="56" y="266" font-size="11" fill="#555">python:3.12-slim + pandas (pinned by uv.lock)</text>
+
+  <!-- Arrow 1 (drawn after the container so the fill doesn't cover it) -->
+  <line x1="380" y1="146" x2="380" y2="272" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="392" y="180" fill="#111" font-weight="bold">CSV file</text>
+  <text x="392" y="196" fill="#444">read-only bind mount ./data → /app/data</text>
+
+  <!-- Extract -->
+  <rect x="120" y="274" width="520" height="104" rx="8" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="136" y="298" font-size="14" font-weight="bold" fill="#111">Extract · extract()</text>
+  <text x="136" y="320" fill="#222">• Read the CSV with every column as text; "NA" and blanks → missing</text>
+  <text x="136" y="340" fill="#222">• Check the file exists and all 8 expected columns are present</text>
+  <text x="136" y="360" fill="#222">• On failure: log a clear error and exit with status 1</text>
+
+  <!-- Arrow 2 -->
+  <line x1="380" y1="378" x2="380" y2="426" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="392" y="407" fill="#111"><tspan font-weight="bold">pandas DataFrame</tspan> · 344 raw rows (text)</text>
+
+  <!-- Transform -->
+  <rect x="120" y="428" width="520" height="146" rx="8" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="136" y="452" font-size="14" font-weight="bold" fill="#111">Transform · transform()</text>
+  <text x="136" y="474" fill="#222">1. convert_types: measurements → numbers; bad values ("abc") → missing</text>
+  <text x="136" y="494" fill="#222">2. reject_invalid_rows: drop if species, island or mass missing, or mass ≤ 0</text>
+  <text x="136" y="514" fill="#222">3. add_body_mass_kg: body_mass_kg = body_mass_g / 1000</text>
+  <text x="136" y="534" fill="#222">4. summarize_by_species_island: penguin_count, avg_body_mass_kg (3 dp)</text>
+  <text x="136" y="556" fill="#555" font-size="11">Full data: 2 rows rejected, 342 kept, grouped into 5 species/island rows</text>
+
+  <!-- Arrow 3 -->
+  <line x1="380" y1="574" x2="380" y2="622" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="392" y="603" fill="#111"><tspan font-weight="bold">summary DataFrame</tspan> (5 rows) + record counts</text>
+
+  <!-- Load -->
+  <rect x="120" y="624" width="520" height="104" rx="8" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="136" y="648" font-size="14" font-weight="bold" fill="#111">Load · load(), write_metrics()</text>
+  <text x="136" y="670" fill="#222">• load: write penguin_summary.csv to the output folder</text>
+  <text x="136" y="690" fill="#222">• write_metrics: run_metrics.json (read, rejected, written, elapsed time)</text>
+  <text x="136" y="710" fill="#222">• Create the folder if needed; disk errors → exit status 1</text>
+
+  <text x="56" y="750" font-size="11" fill="#555" font-style="italic">Test command (same image): pytest</text>
+  <text x="56" y="765" font-size="11" fill="#555" font-style="italic">input: tests/fixtures/penguins_small.csv</text>
+
+  <!-- Arrow 4 (crosses container boundary) -->
+  <line x1="380" y1="728" x2="380" y2="834" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="392" y="798" fill="#111" font-weight="bold">CSV + JSON files</text>
+  <text x="392" y="814" fill="#444">bind mount /app/output → ./output</text>
+
+  <!-- Host output -->
+  <rect x="120" y="836" width="520" height="112" rx="8" fill="#eaf2fb" stroke="#3d6aa2" stroke-width="1.5"/>
+  <text x="624" y="854" text-anchor="end" font-size="10.5" fill="#3d6aa2" font-weight="bold">HOST MACHINE · OUTPUT</text>
+  <text x="136" y="866" font-size="14" font-weight="bold" fill="#111">output/ (persists after the container exits)</text>
+  <text x="136" y="888" fill="#222">penguin_summary.csv: species, island, penguin_count, avg_body_mass_kg</text>
+  <text x="136" y="908" fill="#222">run_metrics.json: records read 344 · rejected 2 · written 5 · elapsed s</text>
+  <text x="136" y="930" fill="#555" font-size="11">Reference copy of the expected result: expected/</text>
+</svg>
