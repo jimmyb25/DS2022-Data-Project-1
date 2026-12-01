@@ -1,0 +1,12 @@
+# Secrets: never commit real credentials
+.env
+
+# Generated output (the expected result lives in expected/)
+output/*
+!output/.gitkeep
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
