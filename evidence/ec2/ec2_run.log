@@ -1,0 +1,124 @@
+=== EC2 host
+date (UTC):     2026-12-01 20:26:29
+instance id:    i-000c20ad98da4c656
+instance type:  t3.micro
+region:         us-east-1
+architecture:   x86_64
+docker:         Docker version 25.0.14, build 0bab007
+
+=== Pull ghcr.io/jimmyb25/ds2022-data-project-1:v0.1.1 (no build)
+v0.1.1: Pulling from jimmyb25/ds2022-data-project-1
+40748add9f4f: Pulling fs layer
+30cf67d7101c: Pulling fs layer
+e3e428093f5e: Pulling fs layer
+286d8c291daa: Pulling fs layer
+930045fcf3b8: Pulling fs layer
+327c8f481574: Pulling fs layer
+22319880ecf2: Pulling fs layer
+6a50d60d1fdc: Pulling fs layer
+f46b8a67445a: Pulling fs layer
+b44ec5c5c625: Pulling fs layer
+b6526c0c4e70: Pulling fs layer
+b6c8e3439a3a: Pulling fs layer
+286d8c291daa: Waiting
+930045fcf3b8: Waiting
+327c8f481574: Waiting
+22319880ecf2: Waiting
+6a50d60d1fdc: Waiting
+f46b8a67445a: Waiting
+b44ec5c5c625: Waiting
+b6526c0c4e70: Waiting
+b6c8e3439a3a: Waiting
+30cf67d7101c: Verifying Checksum
+30cf67d7101c: Download complete
+e3e428093f5e: Verifying Checksum
+e3e428093f5e: Download complete
+286d8c291daa: Verifying Checksum
+286d8c291daa: Download complete
+40748add9f4f: Verifying Checksum
+40748add9f4f: Download complete
+327c8f481574: Verifying Checksum
+327c8f481574: Download complete
+22319880ecf2: Verifying Checksum
+22319880ecf2: Download complete
+f46b8a67445a: Verifying Checksum
+f46b8a67445a: Download complete
+b44ec5c5c625: Verifying Checksum
+b44ec5c5c625: Download complete
+930045fcf3b8: Verifying Checksum
+930045fcf3b8: Download complete
+b6526c0c4e70: Verifying Checksum
+b6526c0c4e70: Download complete
+b6c8e3439a3a: Verifying Checksum
+b6c8e3439a3a: Download complete
+6a50d60d1fdc: Verifying Checksum
+6a50d60d1fdc: Download complete
+40748add9f4f: Pull complete
+30cf67d7101c: Pull complete
+e3e428093f5e: Pull complete
+286d8c291daa: Pull complete
+930045fcf3b8: Pull complete
+327c8f481574: Pull complete
+22319880ecf2: Pull complete
+6a50d60d1fdc: Pull complete
+f46b8a67445a: Pull complete
+b44ec5c5c625: Pull complete
+b6526c0c4e70: Pull complete
+b6c8e3439a3a: Pull complete
+Digest: sha256:3267aad0a88286bb3a3230a34140bb6e1c7ba8a875e724776b1e19679fb0e171
+Status: Downloaded newer image for ghcr.io/jimmyb25/ds2022-data-project-1:v0.1.1
+ghcr.io/jimmyb25/ds2022-data-project-1:v0.1.1
+
+=== Run pipeline (output mounted at /home/ec2-user/penguin-output)
+2026-12-01 20:26:44,226 INFO penguin_etl.pipeline: Extracted 344 records from data/penguins.csv
+2026-12-01 20:26:44,257 WARNING penguin_etl.pipeline: Rejected 2 invalid record(s)
+2026-12-01 20:26:44,280 INFO penguin_etl.pipeline: Transformed 342 valid records into 5 summary rows
+2026-12-01 20:26:44,284 INFO penguin_etl.pipeline: Wrote 5 summary rows to output/penguin_summary.csv
+2026-12-01 20:26:44,285 INFO penguin_etl.pipeline: Wrote run metrics to output/run_metrics.json
+2026-12-01 20:26:44,285 INFO penguin_etl.pipeline: Run complete: read=344 rejected=2 written=5 elapsed=0.0757s
+
+=== Run tests inside the container
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /app/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+testpaths: tests
+collecting ... collected 12 items
+
+tests/test_pipeline.py::test_extract_fixture_returns_7_records_with_all_8_columns PASSED [  8%]
+tests/test_pipeline.py::test_extract_missing_file_raises_file_not_found PASSED [ 16%]
+tests/test_pipeline.py::test_extract_missing_columns_raises_value_error PASSED [ 25%]
+tests/test_pipeline.py::test_convert_types_makes_numeric_columns_and_coerces_bad_values PASSED [ 33%]
+tests/test_pipeline.py::test_add_body_mass_kg_divides_grams_by_1000 PASSED [ 41%]
+tests/test_pipeline.py::test_summarize_counts_and_averages_by_species_and_island PASSED [ 50%]
+tests/test_pipeline.py::test_summarize_rounds_average_to_3_decimals PASSED [ 58%]
+tests/test_pipeline.py::test_reject_invalid_rows_drops_na_and_nonnumeric_mass_keeps_missing_sex PASSED [ 66%]
+tests/test_pipeline.py::test_reject_invalid_rows_drops_zero_negative_mass_and_missing_island PASSED [ 75%]
+tests/test_pipeline.py::test_load_writes_summary_csv_with_expected_columns_and_values PASSED [ 83%]
+tests/test_pipeline.py::test_run_pipeline_on_fixture_writes_expected_summary_and_metrics PASSED [ 91%]
+tests/test_pipeline.py::test_main_exits_with_status_1_for_missing_input PASSED [100%]
+
+============================== 12 passed in 0.90s ==============================
+
+=== Saved output on the EC2 host
+total 16
+-rw-r--r--. 1 ec2-user ec2-user 4453 Dec  1 20:26 ec2_run.log
+-rw-r--r--. 1 root     root      165 Dec  1 20:26 penguin_summary.csv
+-rw-r--r--. 1 root     root      165 Dec  1 20:26 run_metrics.json
+
+species,island,penguin_count,avg_body_mass_kg
+Adelie,Biscoe,44,3.71
+Adelie,Dream,56,3.688
+Adelie,Torgersen,51,3.706
+Chinstrap,Dream,68,3.733
+Gentoo,Biscoe,123,5.076
+
+{
+  "input_file": "data/penguins.csv",
+  "records_read": 344,
+  "records_rejected": 2,
+  "records_valid": 342,
+  "records_written": 5,
+  "elapsed_seconds": 0.0757
+}
